@@ -1,0 +1,8 @@
+method,call,put
+Black-Scholes,15.2141,14.9489
+"Monte Carlo (plain, n=1,000,000)",15.2144,14.9516
+"Monte Carlo (antithetic, n=1,000,000)",15.2141,14.9482
+"Monte Carlo (control, n=1,000,000)",15.2159,14.9506
+"Binomial tree, European (N=2000)",15.2154,14.9501
+"Binomial tree, American (N=2000)",15.2154,15.0735
+Market mid (4 Dec close),16.5,15.95
