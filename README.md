@@ -118,7 +118,7 @@ Implied vol is the σ that makes Black-Scholes match the market mid. BS price ri
 - **Each method has its job.** Black-Scholes is exact and instant for European options, the tree handles early exercise, and Monte Carlo handles path dependence where neither of the others applies.
 - **One volatility cannot fit all strikes.** The smile and the parity breaks for deep in-the-money puts show where the model's assumptions part from the market.
 
-## Interview notes
+## Discussion
 
 ### Black-Scholes assumptions and where they fail
 
