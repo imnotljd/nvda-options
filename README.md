@@ -14,7 +14,7 @@ python run_options.py   # prints the results, writes CSVs and charts (SVG + PNG)
 pytest -q               # 78 checks: parity, convergence, textbook values, the real quotes
 ```
 
-Every input lives in [`pricing/inputs.py`](pricing/inputs.py); change a number and re-run.
+Every market input lives in [`pricing/inputs.py`](pricing/inputs.py); simulation settings (number of paths, tree steps, random seed) are at the top of [`run_options.py`](run_options.py). Change a number and re-run.
 
 ## Inputs
 
@@ -96,7 +96,7 @@ Closed form against central finite differences of the Black-Scholes price (trade
 
 ![Greeks](outputs/greeks.svg)
 
-The Greeks also satisfy the Black-Scholes PDE, Θ + ½σ²S²Γ + (r − q)SΔ − rV = 0, to 10⁻¹⁴ (tested). Deep in-the-money put theta turns positive (below about $88): the put is worth close to K e^{−rT} − S, and that discounted strike grows as time passes.
+The Greeks also satisfy the Black-Scholes PDE, Θ + ½σ²S²Γ + (r − q)SΔ − rV = 0: the residual is about 10⁻¹⁴, and a test checks it stays below 10⁻⁹. Deep in-the-money put theta turns positive (below about $88): the put is worth close to K e^{−rT} − S, and that discounted strike grows as time passes.
 
 **Choosing the bump size.** Finite differences trade truncation error (grows with h) against floating-point round-off (grows as h shrinks). Theory puts the best relative bump near ε^{1/2} ≈ 10⁻⁸ for a forward difference, ε^{1/3} ≈ 6 × 10⁻⁶ for a central first derivative and ε^{1/4} ≈ 10⁻⁴ for a second derivative; the chart shows minima in those places. The code bumps spot by 0.01%.
 
@@ -107,6 +107,7 @@ The Greeks also satisfy the Black-Scholes PDE, Θ + ½σ²S²Γ + (r − q)SΔ �
 Implied vol is the σ that makes Black-Scholes match the market mid. BS price rises strictly with σ, so inside the no-arbitrage bounds there is one root; Brent's method finds it. Each strike uses the out-of-the-money side (puts below the forward, calls above), which is the liquid side and is barely affected by early exercise. Quotes are for the 4 Dec close, January and March 2027 expiries.
 
 - **Not flat.** March implied vol runs from 77% at the $70 strike down to 54.5% at the money and 52.7% at $180, then back up to 56.5% at $240. January runs from 89% at $80 to 57.5% at $160 and back to 68% at $220.
+- **Call or put at the same strike.** The $140 strike sits just below the forward ($140.27), so the smile takes the put there: 54.5%. The $140 call implies 55.5%, the figure quoted at the top. The one-point gap is inside the bid-ask spread.
 - **Implied above historical.** At-the-money implied vol (about 55% for March, 58.5% for January) is above the one-year historical 51.1% but far below the 20-day 126.5%. Short-dated vol is higher than long-dated: the market expects the recent turbulence to calm down.
 - **Data checks.** Our implied vols match the data vendor's to within 0.5 vol points for every strike, and put-call parity holds inside the bid-ask for every March strike from $70 to $190. The three that fail are the deep in-the-money puts in the table above.
 
@@ -123,7 +124,7 @@ Implied vol is the σ that makes Black-Scholes match the market mid. BS price ri
 
 | Assumption | Reality for NVDA |
 |---|---|
-| Log returns are normal with constant volatility | Excess kurtosis of daily returns over the year is 22 (0 for a normal). Volatility is 51% over a year but 126% over the last 20 days. |
+| Log returns are normal with constant volatility | Excess kurtosis of daily returns over the year is 22 (0 for a normal). Volatility is 51.1% over a year but 126.5% over the last 20 days. |
 | Prices move continuously | 20 Nov 2026: −14%. 23 Nov: +31%. Jumps cannot be hedged by trading the stock continuously. |
 | Continuous, costless hedging | Hedges are rebalanced in discrete steps and every trade pays the bid-ask spread; the replication argument only holds approximately. |
 | Constant, known rate and dividend | Rates move; dividends are discrete $0.25 payments on fixed dates. |
@@ -144,7 +145,7 @@ Implied vol is the σ that makes Black-Scholes match the market mid. BS price ri
 
 ### What each Greek means for a trader
 
-- **Delta (0.56): direction.** One call behaves like 56 shares. A market maker who sells the call buys 56 shares to be delta neutral.
+- **Delta (0.56): direction.** One call contract (100 shares) behaves like 56 shares. A market maker who sells the contract buys 56 shares to be delta neutral.
 - **Gamma (0.010): how fast the hedge goes stale.** A $10 move changes delta by about 0.10, i.e. 10 shares per contract to re-hedge. Long gamma gains from large moves either way; short gamma loses. Gamma peaks near the strike and grows as expiry approaches.
 - **Vega ($0.29 per vol point): volatility.** $29 per contract per point. After an event such as earnings, implied vol often falls sharply and long options lose value even if the stock barely moves.
 - **Theta (−$0.077 a day): the cost of holding gamma.** For a delta-hedged position Θ ≈ −½ΓS²σ²: here gamma earns $0.071 a day if the stock moves as much as σ implies, against $0.077 of decay. Long options pay theta to own gamma; short options collect it and carry the gamma risk.
