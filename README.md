@@ -56,7 +56,7 @@ Under the risk-neutral measure the terminal price is lognormal, so each draw is 
 
 ## 3. Binomial tree
 
-Cox-Ross-Rubinstein: u = e^{σ√Δt}, d = 1/u, p = (e^{(r−q)Δt} − d)/(u − d), values rolled back from expiry.
+Cox-Ross-Rubinstein: $u = e^{σ√Δt}, d = 1/u, p = (e^{(r−q)Δt} − d)/(u − d)$, values rolled back from expiry.
 
 ![Tree convergence](outputs/tree_convergence.svg)
 
